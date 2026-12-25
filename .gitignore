@@ -1,0 +1,10 @@
+__pycache__/
+build/
+dist/
+*.spec.bak
+config.json
+quarantine/
+scan_cache.json
+killsis-av.log*
+guard.lock
+signatures.json.bak

@@ -1,0 +1,13 @@
+{
+    "hashes": {
+        "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f": "EICAR-Test-File"
+    },
+    "note": "Starter database. The EICAR entries are the industry-standard harmless test file. Add your own hashes, or point signatures_url in config at a bigger list in this format and run the update command.",
+    "patterns": [
+        {
+            "hex": "45494341522d5354414e444152442d414e544956495255532d544553542d46494c45",
+            "name": "EICAR-Test-File"
+        }
+    ],
+    "version": 1
+}

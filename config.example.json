@@ -1,0 +1,261 @@
+{
+    "api_combos": [
+        {
+            "apis": [
+                "VirtualAllocEx",
+                "WriteProcessMemory",
+                "CreateRemoteThread"
+            ],
+            "label": "process injection combo (VirtualAllocEx + WriteProcessMemory + CreateRemoteThread)",
+            "weight": 45
+        },
+        {
+            "apis": [
+                "GetAsyncKeyState",
+                "SetWindowsHookExW"
+            ],
+            "label": "keylogger combo (GetAsyncKeyState + keyboard hook)",
+            "weight": 30
+        },
+        {
+            "apis": [
+                "URLDownloadToFileW",
+                "WinExec"
+            ],
+            "label": "downloader combo (download + execute)",
+            "weight": 30
+        },
+        {
+            "apis": [
+                "CryptEncrypt",
+                "RegSetValueExW"
+            ],
+            "label": "ransomware-ish combo (encrypt + registry persistence)",
+            "weight": 25
+        }
+    ],
+    "api_weights": {
+        "CreateRemoteThread": 20,
+        "CryptEncrypt": 10,
+        "GetAsyncKeyState": 15,
+        "HttpSendRequestA": 8,
+        "InternetOpenA": 5,
+        "IsDebuggerPresent": 10,
+        "NtUnmapViewOfSection": 25,
+        "RegSetValueExA": 8,
+        "RegSetValueExW": 8,
+        "SetWindowsHookExA": 15,
+        "SetWindowsHookExW": 15,
+        "ShellExecuteA": 8,
+        "ShellExecuteW": 8,
+        "URLDownloadToFileA": 20,
+        "URLDownloadToFileW": 20,
+        "VirtualAllocEx": 15,
+        "WinExec": 10,
+        "WriteProcessMemory": 15
+    },
+    "archive_depth": 3,
+    "archive_max_files": 200,
+    "auto_delete": false,
+    "auto_quarantine": true,
+    "autostart_name": "KillSiS Antivirus",
+    "cache_file": "scan_cache.json",
+    "doc_extensions": [
+        ".pdf",
+        ".doc",
+        ".docx",
+        ".xls",
+        ".xlsx",
+        ".ppt",
+        ".pptx",
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".txt",
+        ".rtf"
+    ],
+    "entropy_threshold": 7.2,
+    "exclusions": [
+        "%USERPROFILE%\\Documents\\trusted-builds"
+    ],
+    "exec_extensions": [
+        ".exe",
+        ".dll",
+        ".scr",
+        ".com",
+        ".bat",
+        ".cmd",
+        ".ps1",
+        ".vbs",
+        ".js",
+        ".jse",
+        ".wsf",
+        ".hta",
+        ".msi",
+        ".jar"
+    ],
+    "full_paths": [
+        "%USERPROFILE%"
+    ],
+    "guard_debounce": 3,
+    "guard_interval": 5,
+    "guard_paths": [
+        "%USERPROFILE%\\Downloads",
+        "%USERPROFILE%\\Desktop",
+        "%TEMP%",
+        "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"
+    ],
+    "guard_scan_existing": false,
+    "kill_processes": false,
+    "lnk_bad_strings": [
+        "powershell",
+        "cmd.exe",
+        "wscript",
+        "mshta",
+        "http://",
+        "https://",
+        "-enc",
+        "rundll32"
+    ],
+    "log_backups": 3,
+    "log_file": "killsis-av.log",
+    "log_max_bytes": 2097152,
+    "macro_strings": [
+        "AutoOpen",
+        "Auto_Open",
+        "Document_Open",
+        "Workbook_Open",
+        "Shell(",
+        "CreateObject",
+        "powershell",
+        "URLDownloadToFile"
+    ],
+    "max_scan_mb": 64,
+    "overlay_ratio": 0.35,
+    "quarantine_dir": "quarantine",
+    "quick_paths": [
+        "%USERPROFILE%\\Downloads",
+        "%USERPROFILE%\\Desktop",
+        "%TEMP%",
+        "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"
+    ],
+    "risky_path_parts": [
+        "\\appdata\\local\\temp\\",
+        "\\appdata\\roaming\\",
+        "\\appdata\\local\\",
+        "\\programdata\\",
+        "\\users\\public\\",
+        "\\downloads\\",
+        "/tmp/",
+        "/dev/shm/"
+    ],
+    "script_patterns": [
+        {
+            "label": "powershell encoded command",
+            "pattern": "powershell(\\.exe)?\\s+.*-(enc|encodedcommand|e)\\s+[A-Za-z0-9+/=]{40,}",
+            "weight": 45
+        },
+        {
+            "label": "powershell download cradle",
+            "pattern": "(invoke-expression|iex)\\s*\\(?\\s*(new-object|invoke-webrequest|iwr|downloadstring)",
+            "weight": 45
+        },
+        {
+            "label": "downloadstring call",
+            "pattern": "downloadstring\\s*\\(",
+            "weight": 35
+        },
+        {
+            "label": "hidden powershell window",
+            "pattern": "-windowstyle\\s+hidden|-w\\s+hidden",
+            "weight": 20
+        },
+        {
+            "label": "execution policy bypass",
+            "pattern": "-executionpolicy\\s+(bypass|unrestricted)",
+            "weight": 20
+        },
+        {
+            "label": "WScript.Shell usage",
+            "pattern": "wscript\\.shell",
+            "weight": 25
+        },
+        {
+            "label": "script creates shell/download object",
+            "pattern": "createobject\\s*\\(\\s*\"(wscript|shell|msxml|adodb)",
+            "weight": 25
+        },
+        {
+            "label": "certutil download",
+            "pattern": "certutil(\\.exe)?\\s+.*-urlcache",
+            "weight": 40
+        },
+        {
+            "label": "bitsadmin download",
+            "pattern": "bitsadmin\\s+/transfer",
+            "weight": 35
+        },
+        {
+            "label": "script adds registry Run persistence",
+            "pattern": "reg\\s+add\\s+.*\\\\run(once)?\\b",
+            "weight": 30
+        },
+        {
+            "label": "script creates scheduled task",
+            "pattern": "schtasks\\s+/create",
+            "weight": 25
+        },
+        {
+            "label": "deletes shadow copies (ransomware behavior)",
+            "pattern": "vssadmin\\s+delete\\s+shadows",
+            "weight": 50
+        },
+        {
+            "label": "disables Windows recovery",
+            "pattern": "bcdedit\\s+/set.*recoveryenabled\\s+no",
+            "weight": 45
+        }
+    ],
+    "signatures_file": "signatures.json",
+    "signatures_url": "",
+    "suspicious_proc_names": [
+        "mimikatz.exe",
+        "psexec.exe",
+        "procdump.exe",
+        "cobaltstrike.exe",
+        "nc.exe",
+        "ncat.exe"
+    ],
+    "suspicious_sections": [
+        ".upx0",
+        ".upx1",
+        ".aspack",
+        ".adata",
+        ".themida",
+        ".vmp0",
+        ".vmp1",
+        ".enigma1",
+        ".petite",
+        ".mpress1"
+    ],
+    "thresholds": {
+        "malicious": 80,
+        "suspicious": 40
+    },
+    "weights": {
+        "base64_blob": 25,
+        "double_extension": 45,
+        "downloaded_mark": 10,
+        "high_entropy_section": 20,
+        "lnk_target": 40,
+        "macro": 35,
+        "masquerade": 55,
+        "no_imports": 15,
+        "overlay": 20,
+        "risky_path": 25,
+        "rwx_section": 30,
+        "suspicious_section": 20
+    },
+    "workers": 4,
+    "xor_key": 90
+}
