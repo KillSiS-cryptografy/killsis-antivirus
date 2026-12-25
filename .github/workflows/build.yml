@@ -1,0 +1,52 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: python tests/test_antivirus.py
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pyinstaller
+      - name: Build exe
+        run: python -m PyInstaller --clean --noconfirm killsis-antivirus.spec
+      - name: Stage files
+        shell: pwsh
+        run: |
+          Copy-Item signatures.json dist/
+          Copy-Item config.example.json dist/config.json
+      - name: Smoke test exe
+        shell: pwsh
+        run: |
+          ./dist/killsis-antivirus.exe --config dist/config.json status
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: killsis-antivirus-windows
+          path: |
+            dist/killsis-antivirus.exe
+            dist/killsis-guard.exe
+            dist/signatures.json
+            dist/config.json
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/killsis-antivirus.exe
+            dist/killsis-guard.exe
+            dist/signatures.json
+            dist/config.json
